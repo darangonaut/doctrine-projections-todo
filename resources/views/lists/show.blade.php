@@ -29,7 +29,7 @@
     @unless ($list->archived_at)
         <form method="POST" action="{{ route('tasks.store', $list->id) }}" class="mb-6 flex flex-wrap gap-2">
             @csrf
-            <input name="title" required maxlength="200" placeholder="Nová úloha…"
+            <input name="title" value="{{ old('title') }}" required maxlength="200" placeholder="Nová úloha…"
                    class="min-w-48 flex-1 rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-stone-500">
             <select name="priority" class="rounded-md border border-stone-300 bg-white px-2 py-2 text-sm">
                 @foreach (\App\Models\Entity\Priority::cases() as $priority)

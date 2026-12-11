@@ -12,6 +12,7 @@ use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -42,12 +43,13 @@ class TodoListController extends Controller
     {
         $list = TodoList::query()->where('slug', $slug)->firstOrFail();
 
+        // Anything but a known status (an array included) means no filter.
+        $filter = $request->query('stav');
+        $filter = in_array($filter, ['open', 'in_progress', 'done'], true) ? $filter : '';
+
         $tasks = $list->tasks()
             ->with('tags')
-            ->when(
-                $request->string('stav')->toString() !== '',
-                fn ($q) => $q->where('status', $request->string('stav')->toString()),
-            )
+            ->when($filter !== '', fn ($q) => $q->where('status', $filter))
             // no ->orderBy() here: the entity declares #[ORM\OrderBy] and the
             // generated relation carries it, so both sides sort the same way
             // without the controller remembering to
@@ -57,15 +59,32 @@ class TodoListController extends Controller
             'list' => $list,
             'tasks' => $tasks,
             'tags' => Tag::query()->orderBy('name')->get(),
-            'filter' => $request->string('stav')->toString(),
+            'filter' => $filter,
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $name = $request->string('name')->toString();
+        $name = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+        ], [
+            'name.required' => 'Názov zoznamu nemôže byť prázdny.',
+            'name.max' => 'Názov zoznamu môže mať najviac :max znakov.',
+            'name.string' => 'Názov zoznamu musí byť text.',
+        ])['name'];
 
-        $entity = new TodoListEntity($name, Str::slug($name) ?: Str::random(8));
+        // Transliteration can make a slug longer than the name it came from.
+        $slug = rtrim(Str::substr(Str::slug($name), 0, 140), '-') ?: Str::random(8);
+
+        // The slug is the list's URL and a unique column; a second list of
+        // the same name would otherwise end as a constraint violation.
+        if (TodoList::query()->where('slug', $slug)->exists()) {
+            throw ValidationException::withMessages([
+                'name' => 'Zoznam s takým názvom už existuje.',
+            ]);
+        }
+
+        $entity = new TodoListEntity($name, $slug);
 
         $this->em->persist($entity);
         $this->em->flush();

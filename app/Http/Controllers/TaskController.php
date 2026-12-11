@@ -13,6 +13,7 @@ use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class TaskController extends Controller
 {
@@ -23,15 +24,27 @@ class TaskController extends Controller
         $list = $this->em->find(TodoListEntity::class, $listId);
         abort_if($list === null, 404);
 
-        $due = $request->string('due_on')->toString();
+        // Shape of the input is the request's business; what a task may be
+        // is the entity's. Lengths mirror the mapped columns.
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'priority' => ['nullable', Rule::enum(Priority::class)],
+            'due_on' => ['nullable', 'date_format:Y-m-d'],
+        ], [
+            'title.required' => 'Úloha potrebuje názov.',
+            'title.max' => 'Názov úlohy môže mať najviac :max znakov.',
+            'title.string' => 'Názov úlohy musí byť text.',
+            'priority' => 'Neznáma priorita.',
+            'due_on' => 'Termín musí byť dátum v tvare RRRR-MM-DD.',
+        ]);
 
         try {
             // Not `new Task(...)` — the list is what numbers its tasks and
             // what knows whether it still accepts any.
             $list->addTask(
-                $request->string('title')->toString(),
-                Priority::tryFrom($request->integer('priority')) ?? Priority::Normal,
-                $due === '' ? null : new \DateTimeImmutable($due),
+                $data['title'],
+                isset($data['priority']) ? Priority::from((int) $data['priority']) : Priority::Normal,
+                isset($data['due_on']) ? new \DateTimeImmutable($data['due_on']) : null,
             );
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
@@ -68,13 +81,19 @@ class TaskController extends Controller
         $task = $this->em->find(TaskEntity::class, $id);
         abort_if($task === null, 404);
 
-        $name = trim($request->string('tag')->toString());
+        $name = $request->validate([
+            'tag' => ['nullable', 'string', 'max:60'],
+        ], [
+            'tag.max' => 'Štítok môže mať najviac :max znakov.',
+            'tag.string' => 'Štítok musí byť text.',
+        ])['tag'] ?? '';
 
         if ($name === '') {
             return back();
         }
 
-        $slug = Str::slug($name) ?: Str::random(8);
+        // Transliteration can make a slug longer than the name it came from.
+        $slug = rtrim(Str::substr(Str::slug($name), 0, 80), '-') ?: Str::random(8);
 
         $tag = $this->em->getRepository(TagEntity::class)->findOneBy(['slug' => $slug])
             ?? new TagEntity($name, $slug);

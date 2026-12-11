@@ -28,6 +28,14 @@
         </p>
     @endif
 
+    @if ($errors->any())
+        <ul class="mb-5 rounded-md border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
+            @foreach ($errors->all() as $message)
+                <li>{{ $message }}</li>
+            @endforeach
+        </ul>
+    @endif
+
     @yield('content')
 
 </div>

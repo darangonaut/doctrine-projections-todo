@@ -57,6 +57,8 @@ jednom mieste:
 
 Controller ich nekontroluje — len chytí `DomainException` a zobrazí ju.
 Preto platia rovnako pre formulár, seeder aj čokoľvek dopísané neskôr.
+Controller validuje len tvar vstupu (dĺžky podľa stĺpcov, formát dátumu,
+známa priorita, číselné id), aby preklep vo formulári nebol 500.
 
 ## Čo z balíka je otestované
 
@@ -71,9 +73,10 @@ z mapovania a prepisuje sa pri každom behu.
 | `Feature/SharedConnectionTest` | Doctrine a Eloquent držia **ten istý PDO handle**, takže `DB::transaction()` vie odrolovať `flush()` |
 | `Feature/ProjectionsStayInSyncTest` | `--check` a `doctrine:diff --dry` chytia entitu, ktorá sa rozišla s projekciou alebo so schémou |
 | `Feature/PagesTest` | stránky, filter, formuláre a odmietnuté pravidlo ako flash hláška |
+| `Feature/ValidationTest` | zlý vstup z formulára (prázdny, pridlhý, zlý dátum, nečíselné id…) je validačná chyba alebo 404, nie 500 |
 
 ```bash
-php artisan test     # 40 testov
+php artisan test     # 68 testov
 ```
 
 ### Prečo je `SharedConnectionTest` dôležitý
