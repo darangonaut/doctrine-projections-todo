@@ -29,6 +29,7 @@ PHP 8.4 vyžaduje Symfony 8, z ktorého je `symfony/cache`.
 
 ```bash
 composer install
+npm install && npm run build
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
@@ -40,9 +41,9 @@ php artisan serve
 Migrácia `create_todo_schema` **nebola písaná ručne** — vygeneroval ju
 `php artisan doctrine:diff` z mapovania.
 
-Žiadny `npm` krok tu nie je: šablóny ťahajú Tailwind cez play CDN, aby
-demo bežalo hneď po `composer install`. Do produkcie by to nešlo, ale tu
-nie je predmetom ukážky CSS build.
+CSS je Tailwind 4 cez Vite (`resources/css/app.css`, v šablóne `@vite`),
+preto `npm run build`; pri úpravách šablón stačí `npm run dev`. Testy build
+nepotrebujú (`withoutVite()` v `tests/TestCase.php`).
 
 ## Doména
 

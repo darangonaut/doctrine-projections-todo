@@ -9,6 +9,17 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    /**
+     * Pages render @vite; tests check HTML and behaviour, not CSS, so they
+     * must not depend on `npm run build` having produced public/build.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+    }
+
     protected function em(): EntityManagerInterface
     {
         return $this->app->make(EntityManagerInterface::class);
