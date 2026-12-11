@@ -1,11 +1,13 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "darangonaut/doctrine-projections-todo",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Demo todo app for darangonaut/laravel-doctrine-projections: writes through Doctrine entities, reads through generated Eloquent projections.",
     "keywords": [
         "laravel",
-        "framework"
+        "doctrine",
+        "eloquent",
+        "demo"
     ],
     "license": "MIT",
     "require": {
