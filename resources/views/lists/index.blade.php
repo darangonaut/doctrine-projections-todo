@@ -5,7 +5,7 @@
 
     <form method="POST" action="{{ route('lists.store') }}" class="mb-8 flex gap-2">
         @csrf
-        <input name="name" value="{{ old('name') }}" required maxlength="120" placeholder="Nový zoznam…"
+        <input name="name" aria-label="Názov nového zoznamu" value="{{ old('name') }}" required maxlength="120" placeholder="Nový zoznam…"
                class="flex-1 rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-stone-500">
         <button class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700">
             Pridať

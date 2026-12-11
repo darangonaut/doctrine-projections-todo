@@ -17,9 +17,10 @@
         <h1 class="mt-1 text-2xl font-semibold tracking-tight text-stone-900">{{ $list->name }}</h1>
     </div>
 
-    <nav class="mb-6 flex gap-1 text-xs">
+    <nav aria-label="Filter podľa stavu" class="mb-6 flex gap-1 text-xs">
         @foreach ($statuses as $value => $label)
             <a href="{{ route('lists.show', [$list->slug, 'stav' => $value]) }}"
+               @if ($filter === $value) aria-current="page" @endif
                class="rounded-md px-2.5 py-1 {{ $filter === $value ? 'bg-stone-900 text-white' : 'bg-white text-stone-600 hover:bg-stone-200' }}">
                 {{ $label }}
             </a>
@@ -29,16 +30,16 @@
     @unless ($list->archived_at)
         <form method="POST" action="{{ route('tasks.store', $list->id) }}" class="mb-6 flex flex-wrap gap-2">
             @csrf
-            <input name="title" value="{{ old('title') }}" required maxlength="200" placeholder="Nová úloha…"
+            <input name="title" aria-label="Názov novej úlohy" value="{{ old('title') }}" required maxlength="200" placeholder="Nová úloha…"
                    class="min-w-48 flex-1 rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-stone-500">
-            <select name="priority" class="rounded-md border border-stone-300 bg-white px-2 py-2 text-sm">
+            <select name="priority" aria-label="Priorita" class="rounded-md border border-stone-300 bg-white px-2 py-2 text-sm">
                 @foreach (\App\Models\Entity\Priority::cases() as $priority)
                     <option value="{{ $priority->value }}" @selected($priority === \App\Models\Entity\Priority::Normal)>
                         {{ $priority->label() }}
                     </option>
                 @endforeach
             </select>
-            <input type="date" name="due_on" class="rounded-md border border-stone-300 bg-white px-2 py-2 text-sm text-stone-600">
+            <input type="date" name="due_on" aria-label="Termín" class="rounded-md border border-stone-300 bg-white px-2 py-2 text-sm text-stone-600">
             <button class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700">
                 Pridať
             </button>
@@ -78,7 +79,7 @@
                                     {{ $tag->name }}
                                     <form method="POST" action="{{ route('tasks.untag', [$task->id, $tag->id]) }}" class="inline">
                                         @csrf @method('DELETE')
-                                        <button class="text-stone-400 hover:text-rose-600">×</button>
+                                        <button class="text-stone-400 hover:text-rose-600" aria-label="Odobrať štítok {{ $tag->name }}">×</button>
                                     </form>
                                 </span>
                             @endforeach
@@ -113,7 +114,7 @@
 
                 <form method="POST" action="{{ route('tasks.tag', $task->id) }}" class="mt-2 flex gap-1 pl-9">
                     @csrf
-                    <input name="tag" list="tags" maxlength="60" placeholder="+ štítok"
+                    <input name="tag" list="tags" aria-label="Pridať štítok k úlohe {{ $task->title }}" maxlength="60" placeholder="+ štítok"
                            class="w-36 rounded border border-stone-200 px-2 py-1 text-xs outline-none focus:border-stone-400">
                 </form>
             </li>

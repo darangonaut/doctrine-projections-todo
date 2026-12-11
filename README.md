@@ -72,11 +72,11 @@ z mapovania a prepisuje sa pri každom behu.
 | `Feature/ProjectionsRefuseWritesTest` | `save`, `update`, `delete`, `create`, `insert`, `upsert`, `touch`, `attach`/`detach`/`sync`/`toggle` — každý odmietnutý a riadok po pokuse skontrolovaný |
 | `Feature/SharedConnectionTest` | Doctrine a Eloquent držia **ten istý PDO handle**, takže `DB::transaction()` vie odrolovať `flush()` |
 | `Feature/ProjectionsStayInSyncTest` | `--check` a `doctrine:diff --dry` chytia entitu, ktorá sa rozišla s projekciou alebo so schémou |
-| `Feature/PagesTest` | stránky, filter, formuláre a odmietnuté pravidlo ako flash hláška |
+| `Feature/PagesTest` | stránky, filter, formuláre, prístupné názvy polí a odmietnuté pravidlo ako flash hláška |
 | `Feature/ValidationTest` | zlý vstup z formulára (prázdny, pridlhý, zlý dátum, nečíselné id…) je validačná chyba alebo 404, nie 500 |
 
 ```bash
-php artisan test     # 68 testov
+php artisan test     # 69 testov
 ```
 
 ### Prečo je `SharedConnectionTest` dôležitý

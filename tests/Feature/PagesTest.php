@@ -61,6 +61,28 @@ final class PagesTest extends TestCase
     }
 
     #[Test]
+    public function form_fields_and_icon_buttons_have_accessible_names(): void
+    {
+        $this->seedList();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('aria-label="Názov nového zoznamu"', false);
+
+        $this->get('/zoznamy/domacnost?stav=done')
+            ->assertOk()
+            ->assertSee('aria-label="Názov novej úlohy"', false)
+            ->assertSee('aria-label="Priorita"', false)
+            ->assertSee('aria-label="Termín"', false)
+            ->assertSee('aria-label="Pridať štítok k úlohe Objednať servis"', false);
+
+        $this->get('/zoznamy/domacnost')
+            ->assertOk()
+            ->assertSee('aria-label="Odobrať štítok urgentné"', false)
+            ->assertSeeInOrder(['aria-current="page"', 'Všetky'], false);
+    }
+
+    #[Test]
     public function the_status_filter_narrows_the_list(): void
     {
         $this->seedList();
