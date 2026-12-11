@@ -23,8 +23,14 @@ Task::query()->update(['status' => 'done']);
 
 ## Spustenie
 
+Potrebuje **PHP 8.4+**. Doctrine tu beží s natívnymi lazy objektmi
+(`enableNativeLazyObjects(true)`), ktoré sú až v PHP 8.4, a rovnako
+PHP 8.4 vyžaduje Symfony 8, z ktorého je `symfony/cache`.
+
 ```bash
 composer install
+cp .env.example .env
+php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed
 php artisan doctrine:projections
