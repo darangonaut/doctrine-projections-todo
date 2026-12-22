@@ -144,6 +144,19 @@ final class DomainRulesTest extends TestCase
     }
 
     #[Test]
+    public function a_task_due_today_is_not_overdue_right_after_midnight(): void
+    {
+        $list = new TodoList('Termíny', 'terminy');
+        $today = $list->addTask('dnešná', Priority::Normal, new DateTimeImmutable('2026-12-22'));
+        $yesterday = $list->addTask('včerajšia', Priority::Normal, new DateTimeImmutable('2026-12-21'));
+
+        self::assertFalse($today->isOverdue(new DateTimeImmutable('2026-12-22 00:30')));
+        self::assertFalse($today->isOverdue(new DateTimeImmutable('2026-12-22 23:59')));
+        self::assertTrue($today->isOverdue(new DateTimeImmutable('2026-12-23 00:00')));
+        self::assertTrue($yesterday->isOverdue(new DateTimeImmutable('2026-12-22 00:30')));
+    }
+
+    #[Test]
     public function tagging_the_same_tag_twice_does_not_duplicate_it(): void
     {
         $task = (new TodoList('X', 'x'))->addTask('raz');

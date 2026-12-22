@@ -61,6 +61,24 @@ final class PagesTest extends TestCase
     }
 
     #[Test]
+    public function only_a_task_due_before_today_is_shown_as_late(): void
+    {
+        $list = new TodoListEntity('Termíny', 'terminy');
+        $list->addTask('Dnešná', Priority::Normal, new \DateTimeImmutable('2026-12-22'));
+        $list->addTask('Včerajšia', Priority::Normal, new \DateTimeImmutable('2026-12-21'));
+        $this->em()->persist($list);
+        $this->em()->flush();
+        $this->forget();
+
+        $this->travelTo(new \DateTimeImmutable('2026-12-22 00:30'));
+
+        $this->get('/zoznamy/terminy')
+            ->assertOk()
+            ->assertSeeInOrder(['<span class="">', 'do 22. 12. 2026'], false)
+            ->assertSeeInOrder(['<span class="font-semibold text-rose-600">', 'do 21. 12. 2026'], false);
+    }
+
+    #[Test]
     public function form_fields_and_icon_buttons_have_accessible_names(): void
     {
         $this->seedList();

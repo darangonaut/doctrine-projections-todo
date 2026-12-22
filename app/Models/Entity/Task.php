@@ -149,7 +149,11 @@ class Task
             return false;
         }
 
-        return $this->dueOn < ($now ?? new DateTimeImmutable);
+        $now ??= new DateTimeImmutable;
+
+        // dueOn is a calendar day stored as its midnight, so comparing instants
+        // would make a task late from 00:00 of the very day it is due.
+        return $this->dueOn->format('Y-m-d') < $now->setTimezone($this->dueOn->getTimezone())->format('Y-m-d');
     }
 
     public function id(): ?int

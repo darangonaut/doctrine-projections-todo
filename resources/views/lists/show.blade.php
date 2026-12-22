@@ -69,7 +69,7 @@
                             <span>{{ $task->priority->label() }} priorita</span>
 
                             @if ($task->due_on)
-                                <span class="{{ ! $task->status->isFinished() && $task->due_on->isPast() ? 'font-semibold text-rose-600' : '' }}">
+                                <span class="{{ ! $task->status->isFinished() && $task->due_on->lt(today()) ? 'font-semibold text-rose-600' : '' }}">
                                     do {{ $task->due_on->format('j. n. Y') }}
                                 </span>
                             @endif
